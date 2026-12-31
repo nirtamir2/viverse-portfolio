@@ -57,33 +57,45 @@ export function App() {
   useEffect(() => {
     if (failed) return;
     const root = stage.current!;
-    let disposed = false;
+    const abort = new AbortController();
     function fail() {
-      if (!disposed) {
+      if (!abort.signal.aborted) {
         setNear(undefined);
         setMessage("");
         setStatus("error");
       }
     }
-    import("./world/controller")
-      .then(({ controller }) => {
-        if (disposed) return;
-        world.current = controller({
-          canvas: root.querySelector("canvas")!,
-          compass: root.querySelector(".compass svg")!,
-          joystick: root.querySelector(".joystick")!,
-          markers: Array.from(root.querySelectorAll(".marker")),
-          fail,
-          open: setSection,
-          ready: () => setStatus("ready"),
-          approach: setNear,
-          hint: setMessage,
-        });
-        world.current.pause(paused.current);
-      })
-      .catch(fail);
+    // WebKit can download a preloaded GLB twice. Fetch the bytes once, in
+    // parallel with Three, after the StrictMode setup and cleanup cycle.
+    async function start() {
+      if (abort.signal.aborted) return;
+      const [{ controller }, model] = await Promise.all([
+        import("./world/controller"),
+        fetch("/traveler.glb", { signal: abort.signal }).then((response) => {
+          if (!response.ok) throw new Error("Avatar unavailable");
+          return response.arrayBuffer();
+        }),
+      ]);
+      if (abort.signal.aborted) return;
+      world.current = controller({
+        model,
+        canvas: root.querySelector("canvas")!,
+        compass: root.querySelector(".compass svg")!,
+        joystick: root.querySelector(".joystick")!,
+        markers: Array.from(root.querySelectorAll(".marker")),
+        fail,
+        open: setSection,
+        ready: () => setStatus("ready"),
+        approach: setNear,
+        hint: setMessage,
+      });
+      world.current.pause(paused.current);
+    }
+    queueMicrotask(() => {
+      start().catch(fail);
+    });
     return () => {
-      disposed = true;
+      abort.abort();
       world.current?.dispose();
       world.current = null;
     };

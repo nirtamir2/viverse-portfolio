@@ -2,10 +2,8 @@ import * as T from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { Player } from "./travel";
 
-export async function character(prism: { value: number }) {
-  const { scene, animations } = await new GLTFLoader().loadAsync(
-    "/traveler.glb",
-  );
+export async function character(model: ArrayBuffer, prism: { value: number }) {
+  const { scene, animations } = await new GLTFLoader().parseAsync(model, "");
   // Vertical motion comes from the collision model, not the source clip’s root motion.
   const root = animations
     .find((clip) => clip.name === "jump")!

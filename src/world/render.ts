@@ -14,6 +14,7 @@ import {
 export function makeWorld(
   canvas: HTMLCanvasElement,
   markers: HTMLButtonElement[],
+  model: ArrayBuffer,
   fail: () => void,
 ) {
   const renderer = new T.WebGLRenderer({
@@ -60,7 +61,7 @@ export function makeWorld(
   let disposed = false,
     width = 1,
     height = 1;
-  character(uniforms.prism)
+  character(model, uniforms.prism)
     .then((person) => {
       if (disposed) {
         disposeMeshes(person.scene);

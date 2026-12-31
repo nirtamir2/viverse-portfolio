@@ -8,6 +8,7 @@ import {
 } from "./travel";
 
 type View = {
+  model: ArrayBuffer;
   canvas: HTMLCanvasElement;
   markers: HTMLButtonElement[];
   compass: SVGSVGElement;
@@ -23,7 +24,7 @@ type Target = Point & { destination?: Destination };
 
 export function controller(view: View) {
   const { canvas, markers, compass, joystick, fail, open, hint } = view;
-  const world = makeWorld(canvas, markers, fail);
+  const world = makeWorld(canvas, markers, view.model, fail);
   const abort = new AbortController();
   const { signal } = abort;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
