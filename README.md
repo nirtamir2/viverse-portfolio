@@ -1,30 +1,29 @@
-# Nir Tamir · Glass gallery
+# The Atrium
 
-An explorable portfolio built on the original `main` scene: Nir’s VRM avatar, refractive glass platforms, reflective floor, floating bubbles, and sculpted name.
+An interactive portfolio for Nir Tamir. Three glass paths lead across a mountain lake to About, Projects and Contact. The index also includes the toolkit, experience, writing and talks.
 
-## Run
+## Run locally
+
+Use Node 22.13+ and pnpm 10.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev
-pnpm typecheck
 pnpm test
 pnpm build
 pnpm preview
 ```
 
-Walk with WASD or arrows, hold Shift to run, press Space to jump, and drag to look around. Approach an exhibit and press E to open it. R or Entrance returns the character to the start. Touch devices have a joystick and jump button. The collection also opens every exhibit directly.
+## Explore
 
-The six exhibits cover about, projects, toolkit, career, writing/talks, and contact. Biography and project descriptions come from the adjacent blog repositories. Original logo and character assets remain in use.
+Choose a landmark to travel to it and open its page. Click or tap the water to walk, drag to orbit, or use WASD and the arrow keys. Shift runs, Space jumps and E reads the nearby page. Touch devices have a joystick and jump button. Steering interrupts automatic travel. R or the compass returns to the atrium. Press I for the index, ? for help and Escape to dismiss a page or cancel a trip.
 
-## Rendering and controls
+Tap Nir or press G to reveal a prism. Cross through the ring to change the sky and gravity. Both effects toggle and reset at home.
 
-Glass objects share one scene capture. Floor reflection resolution is 512 instead of 2048; bubble caustics render once at 256. DPR is capped, glass sampling is reduced, and the name uses fewer geometry segments. Light mode reduces glass capture resolution and replaces the floor reflection with a standard material. The scene is memoized so map updates do not rebuild the world.
+## Design and performance
 
-The character controller clamps frame catch-up and pauses while reading an exhibit or when the page is hidden. Closing an exhibit restores keyboard focus to the canvas. The DOM collection remains available if WebGL fails.
-
-`@react-three/viverse` is upgraded to 0.2.29. Its React timeline dependency is pinned to 0.3.7 because later 0.3.x releases remove the `GrapthState` export required by that release. The vanilla character controller runs the original avatar and animations; React manages its lifecycle and input bindings.
-
-## Branch
-
-`feature/glass-world-exploration` starts at local `main` (`95b314c`). The rejected driving experiment remains on its separate branch. Pre-existing `ai-changes` floor and timeline edits are preserved in the stash named “Preserve ai-changes floor and timeline edits before glass exploration”.
+- React handles navigation and the native reading dialog. The Three.js world loads separately. The full index works even if WebGL or the model fails to load.
+- The avatar is baked from `public/avatar.vrm` and Viverse's animation clips. Open `/tools/bake.html` on the dev server and save its download over `public/traveler.glb` to regenerate it. Animation attribution is in `public/traveler-animation-LICENSE.txt`.
+- World geometry and collision surfaces share the same coordinates. The controller substeps movement, limits catch-up after stalls and stops the renderer while hidden or reading.
+- Glass steps use instancing. The lake, decks and steps share one reduced-resolution reflection pass. Resolution scales down during sustained slow frames, and idle rendering is capped near 30 fps.
+- Reduced motion freezes the scenery at rest and opens landmark pages without automatic travel. Keyboard activation of a landmark also opens it immediately.

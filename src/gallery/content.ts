@@ -1,62 +1,12 @@
-export type ExhibitId =
-  "about" | "projects" | "skills" | "career" | "notes" | "contact";
-export const exhibits: {
-  id: ExhibitId;
-  title: string;
-  shortTitle: string;
-  subtitle: string;
-  position: [number, number, number];
-  color: string;
-}[] = [
-  {
-    id: "about",
-    title: "Behind the glass",
-    shortTitle: "About me",
-    subtitle: "THE PERSON BEHIND THE PIXELS",
-    position: [-6, -0.8, -3],
-    color: "#b8efde",
-  },
-  {
-    id: "projects",
-    title: "Made out of curiosity",
-    shortTitle: "Selected work",
-    subtitle: "SIDE PROJECTS & SMALL OBSESSIONS",
-    position: [-10, -0.8, -12],
-    color: "#c6b9ef",
-  },
-  {
-    id: "skills",
-    title: "Tools of the trade",
-    shortTitle: "The toolkit",
-    subtitle: "WHAT I LIKE TO BUILD WITH",
-    position: [10, -0.8, -10],
-    color: "#a9d9ed",
-  },
-  {
-    id: "career",
-    title: "The journey so far",
-    shortTitle: "The journey",
-    subtitle: "A WALK THROUGH MY WORK",
-    position: [0, -0.8, -24],
-    color: "#e6d1a7",
-  },
-  {
-    id: "notes",
-    title: "Thoughts, shared",
-    shortTitle: "Words & talks",
-    subtitle: "NOTES FROM THE WORKBENCH",
-    position: [10, -0.8, -24],
-    color: "#e7bfd5",
-  },
-  {
-    id: "contact",
-    title: "Let’s make something",
-    shortTitle: "Say hello",
-    subtitle: "GOOD THINGS START WITH A CONVERSATION",
-    position: [-10, -0.8, -24],
-    color: "#b8efde",
-  },
-];
+export const exhibits = [
+  { id: "about", title: "About me" },
+  { id: "projects", title: "Selected projects" },
+  { id: "skills", title: "Toolkit" },
+  { id: "career", title: "Experience" },
+  { id: "notes", title: "Writing & talks" },
+  { id: "contact", title: "Get in touch" },
+] as const;
+export type ExhibitId = (typeof exhibits)[number]["id"];
 
 // Content from ../blogs/nirtamir.com/src/pages/about.md and ../blogs/blog/src/data/projects.ts.
 export const projects = [
@@ -103,26 +53,10 @@ export const projects = [
   },
 ];
 export const companies = [
-  { name: "Ofek 324", src: "/companies logos/ofek-flat.gltf" },
-  { name: "Any.do", src: "/companies logos/anydo.gltf" },
-  { name: "CME Group", src: "/companies logos/cme.gltf" },
-  { name: "Cycode", src: "/companies logos/cycode-white.gltf" },
-  { name: "YOULEAP", src: "/companies logos/youleap.gltf" },
-  { name: "Peaklight", src: "/companies logos/peaklight.gltf" },
+  "Ofek 324",
+  "Any.do",
+  "CME Group",
+  "Cycode",
+  "YOULEAP",
+  "Peaklight",
 ];
-export function nearestExhibit(
-  x: number,
-  y: number,
-  z: number,
-): ExhibitId | null {
-  let nearest: ExhibitId | null = null;
-  let distance = 3.6;
-  for (const item of exhibits) {
-    const current = Math.hypot(x - item.position[0], z - item.position[2]);
-    if (current < distance && Math.abs(y + 2) < 3) {
-      nearest = item.id;
-      distance = current;
-    }
-  }
-  return nearest;
-}
